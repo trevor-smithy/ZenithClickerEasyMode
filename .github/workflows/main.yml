@@ -381,7 +381,7 @@ jobs:
         auto-test,
         #build-android,
         build-linux,
-        build-web-compat,
+        #build-web-compat,
         build-windows,
       ]
     env:
