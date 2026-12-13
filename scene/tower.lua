@@ -2190,7 +2190,7 @@ function scene.overDraw()
                 end
             else
                 setFont(70)
-                gc_strokePrint('full', 3, ShadeColor, TextColor, MD.fullName[infoID], 130, -150, 2600, 'center', 0, .9, 1)
+                gc_strokePrint('full', 3, ShadeColor, TextColor, GAME.altName and MD.altName[infoID] or MD.fullName[infoID], 130, -150, 2600, 'center', 0, .9, 1)
                 setFont(30)
                 gc_strokePrint('full', 2, ShadeColor, TextColor, MD.desc[infoID], 260, -73, 2600, 'center', 0, .8, 1)
             end
@@ -2695,8 +2695,8 @@ scene.widgetList = {
                     SFX.play('no')
                 end
             else
-                if (k == 3 or kbIsDown('lalt', 'ralt') or next(easyHold)) and (GAME.pieceEffectID < 7 or GAME.pieceEffectID == #PieceData) then
-                    GAME.pieceEffectID = 7
+                if (k == 3 or kbIsDown('lalt', 'ralt') or next(easyHold)) and (GAME.pieceEffectID < 8 or GAME.pieceEffectID == #PieceData) then
+                    GAME.pieceEffectID = 8
                 end
                 GAME.pieceEffectID = GAME.pieceEffectID % #PieceData + 1
                 if GAME.pieceEffectID < #PieceData then
@@ -2720,13 +2720,21 @@ scene.widgetList = {
                 GAME.refreshCurrentCombo()
                 GAME.multiplePiecesActive = false
                 local string = GAME.pieceEffectID == 3 and not CONF.classicMode and { COLOR.lB, "J - Steadfast" }
-                    or GAME.pieceEffectID == 10 and not CONF.classicMode and { COLOR.lB, "eJ - Steadfast+" }
+                    or GAME.pieceEffectID == 11 and not CONF.classicMode and { COLOR.lB, "eJ - Steadfast+" }
                     or PieceData[GAME.pieceEffectID].popup
                 MSG({
                     cat = 'dark',
                     str = string,
                     time = 1.2
                 })
+                if (CONF.easyName or GAME.easyName) then
+                    SCN.scenes.tower.widgetList.start.text = 'BEGIN'
+                elseif GAME.mod.DH == 0 then
+                    SCN.scenes.tower.widgetList.start.text = 'START'
+                else
+                    SCN.scenes.tower.widgetList.start.text = 'COMMENCE'
+                end
+                SCN.scenes.tower.widgetList.start:reset()
             end
         end,
         visibleFunc = function() return not GAME.playing and TABLE.countAll(GAME.completion, 0) < 9 and not GAME.badTime end,

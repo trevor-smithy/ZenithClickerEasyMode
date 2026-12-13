@@ -38,6 +38,7 @@ PieceData = {
     { id = 'invisCard', text = { COLOR.lY, "O" }, piece = { COLOR.lY, CHAR.brik.O },  popup = { COLOR.lY, "O - Invisible Card" } },
     { id = 'closeCard', text = { COLOR.lC, "I" }, piece = { COLOR.lC, CHAR.brik.I },  popup = { COLOR.lC, "I - Close Card" } },
     -- Trevor Smithy
+    { id = 'altName',    text = { COLOR.lK, "P" },   piece = { COLOR.lK, CHAR.brik.P }, popup = { COLOR.lK, "P - Alt Names" } },
     { id = 'enightcore', text = { COLOR.lR, "eZ", }, piece = { COLOR.lR, CHAR.brik.C }, popup = { COLOR.lR, "eZ - Nightcore+" } },
     { id = 'eslowmo',    text = { COLOR.lG, "eS", }, piece = { COLOR.lG, CHAR.brik.C }, popup = { COLOR.lG, "eS - Slow-mo+" } },
     { id = 'eglassCard', text = { COLOR.lB, "eJ", }, piece = { COLOR.lB, CHAR.brik.C }, popup = { COLOR.lB, "eJ - Glass Card+" } },
@@ -45,6 +46,7 @@ PieceData = {
     { id = 'einvisUI',   text = { COLOR.lM, "eT", }, piece = { COLOR.lM, CHAR.brik.C }, popup = { COLOR.lM, "eT - Transparent UI" } },
     { id = 'einvisCard', text = { COLOR.lY, "eO", }, piece = { COLOR.lY, CHAR.brik.C }, popup = { COLOR.lY, "eO - Transparent Card" } },
     { id = 'ecloseCard', text = { COLOR.lC, "eI", }, piece = { COLOR.lC, CHAR.brik.I3 }, popup = { COLOR.lC, "eI - Closer Card" } },
+    { id = 'easyName',   text = { COLOR.lK, "eP" },   piece = { COLOR.lK, CHAR.brik.C },  popup = { COLOR.lK, "eP - Easy Names" } },
     --
     { id = 'allclear',  text = { COLOR.LL, "-", }, piece = { COLOR.LL, CHAR.brik.O1 }, popup = { COLOR.LL, "All Clear" } },
 }

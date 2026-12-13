@@ -1646,7 +1646,7 @@ function Daemon_Fast()
             end
             if changed and not ((GAME.playing and CONF.stacker) or (GAME.badTime and not GAME.playing)) then
                 local W = SCN.scenes.tower.widgetList.start
-                W.text = CONF.easyName and 'BEGIN' or startBtnTexts[startBtnPtr]
+                W.text = (CONF.easyName or GAME.easyName) and 'BEGIN' or startBtnTexts[startBtnPtr]
                 W:reset()
                 changed = false
             end
@@ -1775,4 +1775,4 @@ TASK.new(function()
     end
 end)
 -- If Easy Names active, set START button to BEGIN
-if CONF.easyName then SCN.scenes.tower.widgetList.start.text = 'BEGIN' end
+if (CONF.easyName or GAME.easyName) then SCN.scenes.tower.widgetList.start.text = 'BEGIN' end

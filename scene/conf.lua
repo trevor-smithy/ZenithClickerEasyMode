@@ -1657,7 +1657,7 @@ pages[ZCEMpage] = {
             GAME.multiplePiecesActive = false
             SaveConf()
             if multiple then GAME.multiplePiecesActive = true end
-            if CONF.easyName then
+            if (CONF.easyName or GAME.easyName) then
                 SCN.scenes.tower.widgetList.start.text = 'BEGIN'
             elseif GAME.mod.DH == 0 then
                 SCN.scenes.tower.widgetList.start.text = 'START'
@@ -1966,6 +1966,7 @@ pages[ZCEMpage] = {
             GAME.invisUI = false
             GAME.invisCard = false
             GAME.closeCard = false
+            GAME.altName = false
             GAME.enightcore = false
             GAME.eslowmo = false
             GAME.eglassCard = false
@@ -1973,6 +1974,7 @@ pages[ZCEMpage] = {
             GAME.einvisUI = false
             GAME.einvisCard = false
             GAME.ecloseCard = false
+            GAME.easyName = false
             GAME.multiplePiecesActive = false
             GAME.pieceEffectID = #PieceData
             GAME.hardMode = GAME.mod.EX > 0 or GAME.anyRev and not URM
@@ -1993,8 +1995,8 @@ pages[ZCEMpage] = {
         sound_hover = 'menutap',
         fontSize = 50, text = "CYCLE PIECES", textColor = ZCEMclr.LT,
         onClick = function(k)
-            if (k == 3 or love.keyboard.isDown('lalt', 'ralt')) and (GAME.pieceEffectID < 7 or GAME.pieceEffectID == #PieceData) then
-                GAME.pieceEffectID = 7
+            if (k == 3 or love.keyboard.isDown('lalt', 'ralt')) and (GAME.pieceEffectID < 8 or GAME.pieceEffectID == #PieceData) then
+                GAME.pieceEffectID = 8
             end
             GAME.pieceEffectID = (GAME.pieceEffectID or 0) % #PieceData + 1
             if GAME.pieceEffectID <= #PieceData - 1 then
@@ -2021,13 +2023,20 @@ pages[ZCEMpage] = {
             refreshWidgets()
             GAME.multiplePiecesActive = false
             local string = GAME.pieceEffectID == 3 and not CONF.classicMode and { COLOR.lB, "J - Steadfast" }
-                or GAME.pieceEffectID == 10 and not CONF.classicMode and { COLOR.lB, "eJ - Steadfast+" }
+                or GAME.pieceEffectID == 11 and not CONF.classicMode and { COLOR.lB, "eJ - Steadfast+" }
                 or PieceData[GAME.pieceEffectID].popup
             MSG({
                 cat = 'dark',
                 str = string,
                 time = 1.2
             })
+            if (CONF.easyName or GAME.easyName) then
+                SCN.scenes.tower.widgetList.start.text = 'BEGIN'
+            elseif GAME.mod.DH == 0 then
+                SCN.scenes.tower.widgetList.start.text = 'START'
+            else
+                SCN.scenes.tower.widgetList.start.text = 'COMMENCE'
+            end
         end,
     },
     WIDGET.new {

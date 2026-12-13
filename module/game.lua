@@ -232,6 +232,7 @@ local GAME = {
     fastLeak = false,
     invisCard = false,
     invisUI = false,
+    altName = false,
     -- Trevor Smithy
     enightcore = false,
     eslowmo = false,
@@ -240,6 +241,7 @@ local GAME = {
     efastLeak = false,
     einvisCard = false,
     einvisUI = false,
+    easyName = false,
     --
 
     -- Board
@@ -436,8 +438,17 @@ local function trimR(s) return s:sub(2) end
 function GAME.getComboName(list, mode)
     local len = #list
     local easyList = TABLE.copy(list)
+    local altList = TABLE.copy(list)
     for i = 1, #list do
         easyList[i] = 'e' .. list[i]
+    end
+    if GAME.altName then
+        for i = 1, #list do
+            if #list[i] < 3 then
+                altList[i] = 'a' .. list[i]
+            end
+            LOG('info', list[i])
+        end
     end
     if mode == 'ingame' then
         GAME.spinCheck = false
@@ -449,7 +460,7 @@ function GAME.getComboName(list, mode)
 
         -- Super set
         local comboText
-        if not GAME.anyRev and not TABLE.find(list, 'DP') and not CONF.easyName then
+        if not GAME.anyRev and not TABLE.find(list, 'DP') and not (CONF.easyName or GAME.easyName) then
             comboText = len == 8 and [["SWAMP WATER"]] or len == 7 and [["SWAMP WATER LITE"]]
             if comboText then
                 fstr = comboText:atomize()
@@ -461,11 +472,11 @@ function GAME.getComboName(list, mode)
         end
 
         -- Named combo
-        local combo = (M.DH == 2 and CONF.easyName and ComboData.gameeEX or M.DH == 2 and ComboData.gameEX or CONF.easyName and ComboData.menu or ComboData.game)[table.concat(CONF.easyName and TABLE.sort(easyList) or TABLE.sort(list), ' ')]
+        local combo = (M.DH == 2 and (CONF.easyName or GAME.easyName) and ComboData.gameeEX or M.DH == 2 and ComboData.gameEX or (CONF.easyName or GAME.easyName) and ComboData.menu or ComboData.game)[table.concat((CONF.easyName or GAME.easyName) and TABLE.sort(easyList) or TABLE.sort(list), ' ')]
         if combo then
             fstr = combo.name:atomize()
             if URM and M.DH == 2 then
-                if CONF.easyName then
+                if (CONF.easyName or GAME.easyName) then
                     -- Shuffle worlds
                     if TABLE.find(fstr, ' ') then -- if more than one word, otherwise don't bother
                         rem(fstr, #fstr) -- remove " at end
@@ -542,7 +553,7 @@ function GAME.getComboName(list, mode)
         if M.DH == 2 then
             TABLE.shuffle(list)
         else
-            table.sort(CONF.easyName and easyList or list, modNameSorter)
+            table.sort((CONF.easyName or GAME.easyName) and easyList or list, modNameSorter)
             if M.DH == 1 and MATH.roll((#list - 1) / 6.26) then
                 local r1, r2 = rnd(#list), rnd(#list - 1)
                 if r2 >= r1 then r2 = r2 + 1 end
@@ -551,7 +562,7 @@ function GAME.getComboName(list, mode)
         end
 
         local colorModNumber = 1
-        local eINeMSAS = M.IN == -1 and M.MS == -1 and M.AS ~= 0 and not CONF.easyName and not GAME.ecloseCard
+        local eINeMSAS = M.IN == -1 and M.MS == -1 and M.AS ~= 0 and not (CONF.easyName or GAME.easyName) and not GAME.ecloseCard
         local modCodes = {'EX', 'NH', 'MS', 'GV', 'VL', 'DH', 'IN', 'AS', 'DP'}
         for i = 1, len - 1 do
             if eINeMSAS then 
@@ -562,9 +573,9 @@ function GAME.getComboName(list, mode)
                 end
                 ins(fstr, MD.textColor[modCodes[colorModNumber]])       
             else
-                ins(fstr, MD.textColor[CONF.easyName and easyList[i] or list[i]])
+                ins(fstr, MD.textColor[(CONF.easyName or GAME.easyName) and easyList[i] or list[i]])
             end
-            ins(fstr, MD.adj[CONF.easyName and easyList[i] or list[i]] .. " ")
+            ins(fstr, MD.adj[(CONF.easyName or GAME.easyName) and easyList[i] or GAME.altName and altList[i] or list[i]] .. " ")
         end
         if eINeMSAS then
             for j = 1, #modCodes do
@@ -574,9 +585,9 @@ function GAME.getComboName(list, mode)
             end
             ins(fstr, MD.textColor[modCodes[colorModNumber]])
         else
-            ins(fstr, MD.textColor[CONF.easyName and easyList[len] or list[len]])
+            ins(fstr, MD.textColor[(CONF.easyName or GAME.easyName) and easyList[len] or list[len]])
         end
-        ins(fstr, MD.noun[CONF.easyName and easyList[len] or list[len]])
+        ins(fstr, MD.noun[(CONF.easyName or GAME.easyName) and easyList[len] or GAME.altName and altList[len] or list[len]])
 
         if M.IN > 0 then
             local r = rnd(0, 3)
@@ -612,7 +623,7 @@ function GAME.getComboName(list, mode)
         -- Super Set
         if mode == 'button' and GAME.playing then
             local len_noDP = len - (TABLE.find(list, 'DP') and 1 or 0)
-            if len_noDP >= 7 and not CONF.easyName then
+            if len_noDP >= 7 and not (CONF.easyName or GAME.easyName) then
                 return len_noDP == 7 and [["SWAMP WATER LITE"]] or [["SWAMP WATER"]]
             end
         else
@@ -641,7 +652,7 @@ function GAME.getComboName(list, mode)
 
         -- Named Combo
         local combo
-        local cmbStr = table.concat(CONF.easyName and GAME.playing and TABLE.sort(easyList) or TABLE.sort(list), ' ')
+        local cmbStr = table.concat((CONF.easyName or GAME.easyName) and GAME.playing and TABLE.sort(easyList) or TABLE.sort(list), ' ')
         if mode == 'record' then
             combo =
                 ComboData.menu[cmbStr] or
@@ -659,9 +670,9 @@ function GAME.getComboName(list, mode)
         else
             combo = (
                 (mode == 'rpc' or not GAME.playing) and ComboData.menu or
-                M.DH == 2 and CONF.easyName and ComboData.gameeEX or
+                M.DH == 2 and (CONF.easyName or GAME.easyName) and ComboData.gameeEX or
                 M.DH == 2 and ComboData.gameEX or 
-                CONF.easyName and ComboData.menu or
+                (CONF.easyName or GAME.easyName) and ComboData.menu or
                 ComboData.game
             )[cmbStr]
             if combo and GAME.rollCheck then 
@@ -678,12 +689,12 @@ function GAME.getComboName(list, mode)
         end
 
         -- General
-        table.sort(CONF.easyName and GAME.playing and M.DH ~= 2 and mode ~= 'rpc' and easyList or list, modNameSorter)
+        table.sort((CONF.easyName or GAME.easyName) and GAME.playing and M.DH ~= 2 and mode ~= 'rpc' and easyList or list, modNameSorter)
         local str = ""
         for i = 1, len - 1 do 
-            str = str .. (CONF.easyName and GAME.playing and MD.adj[easyList[i]] or MD.adj[list[i]]) .. " " 
+            str = str .. ((CONF.easyName or GAME.easyName) and GAME.playing and MD.adj[easyList[i]] or MD.adj[GAME.altName and altList[i] or list[i]]) .. " " 
         end
-        return str .. (CONF.easyName and GAME.playing and MD.noun[easyList[len]] or MD.noun[list[len]])
+        return str .. ((CONF.easyName or GAME.easyName) and GAME.playing and MD.noun[easyList[len]] or MD.noun[GAME.altName and altList[len] or list[len]])
     end
 end
 
@@ -1690,12 +1701,14 @@ function GAME.upFloor()
             end
         end
         local comboName
-        if not CONF.easyName then
+        if not (CONF.easyName or GAME.easyName) then
             comboName = GAME.getComboName(GAME.getHand(true), 'button')
         else
-            CONF.easyName = false
+            local state = CONF.easyName and 1 or 0 + GAME.easyName and 2 or 0
+            CONF.easyName, GAME.easyName = false, false
             comboName = GAME.getComboName(GAME.getHand(true), 'button')
-            CONF.easyName = true
+            if state % 2 == 1 then CONF.easyName = true end
+            if state > 1 then GAME.easyName = true end
         end
         if GAME.uneasyMode then
             if GAME.comboStr == 'eEX' then SubmitAchv('ueEX', roundTime)
@@ -3424,7 +3437,7 @@ function GAME.start()
         GAME.badTimeStarted = true
         GAME.fallout = false
         if not CONF.stacker then
-            SCN.scenes.tower.widgetList.start.text = CONF.easyName and 'BEGIN' or 'COMMENCE'
+            SCN.scenes.tower.widgetList.start.text = (CONF.easyName or GAME.easyName) and 'BEGIN' or 'COMMENCE'
             SCN.scenes.tower.widgetList.start:reset()
         end
     end
@@ -3502,7 +3515,7 @@ function GAME.start()
     -- Trevor Smithy
     -- 3 if no rNH but rDH, 4 if no rNH but eDH, 1+1 = 2 if rNH AND eDH, 4 for anything else
     GAME.maxQuestSize = (M.NH == -1 and M.DH == 2) and 2 or (M.NH < 2 and M.DH == 2) and 3 or 4
-    if CONF.easyName and URM and GAME.maxQuestSize < 4 then -- Use Easy Names + uDH disables all NH leniency
+    if (CONF.easyName or GAME.easyName) and URM and GAME.maxQuestSize < 4 then -- Use Easy Names + uDH disables all NH leniency
         GAME.maxQuestSize = GAME.maxQuestSize + 1
     end
     -- 1+(1.26)=2.26 if rNH and no DH, 1+(1+2.42-1)=3.42 if rNH and DH, 1+(1+2.42-2)=2.42 if rNH and rDH, 1+0.26=1.26 if DH, 0 if no DH
@@ -3708,7 +3721,7 @@ function GAME.finish(reason)
 
     if CONF.stacker then
         local W = SCN.scenes.tower.widgetList.start
-        W.text = CONF.easyName and "BEGIN" or M.DH ~= 0 and "COMMENCE" or "START"
+        W.text = (CONF.easyName or GAME.easyName) and "BEGIN" or M.DH ~= 0 and "COMMENCE" or "START"
         W:reset()
     end
 
@@ -3771,7 +3784,7 @@ function GAME.finish(reason)
         IssueAchv('multiple_pieces')
     end
 
-    if M.DH == 2 and CONF.easyName then
+    if M.DH == 2 and (CONF.easyName or GAME.easyName) then
         IssueAchv('easy_name')
     end
 
@@ -4649,12 +4662,12 @@ function GAME.update(dt)
             GAME.maxQuestSize = GAME.maxQuestSize + 1
             SFX.play('warning', 1)
         end
-        if GAME.time >= 780 and GAME.maxQuestSize < (M.NH == 2 and 7 or 6) and M.NH >= 1 and CONF.easyName then
+        if GAME.time >= 780 and GAME.maxQuestSize < (M.NH == 2 and 7 or 6) and M.NH >= 1 and (CONF.easyName or GAME.easyName) then
             GAME.maxQuestSize = GAME.maxQuestSize + 1
             SFX.play('warning', 1)
         end
-        -- game.time >= 840 = 8 mod if CONF.easyName, rDH, rNH and eT
-        if GAME.time >= 885 and GAME.maxQuestSize < 9 and M.NH == 2 and CONF.easyName then
+        -- game.time >= 840 = 8 mod if (CONF.easyName or GAME.easyName), rDH, rNH and eT
+        if GAME.time >= 885 and GAME.maxQuestSize < 9 and M.NH == 2 and (CONF.easyName or GAME.easyName) then
             GAME.maxQuestSize = GAME.maxQuestSize + 1
         end
     end

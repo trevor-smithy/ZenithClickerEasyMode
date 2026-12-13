@@ -367,7 +367,7 @@ function Card:setActive(auto, key, friendActivation)
                     SFX.play(toneName, toneVol * .6, 0, Tone(7))
                 end)
             end
-        elseif easyOn or (GAME.playing and (CONF.easyName or GAME.forceSmithyNoises)) then
+        elseif easyOn or (GAME.playing and ((CONF.easyName or GAME.easyName) or GAME.forceSmithyNoises)) then
             if GAME.uneasyMode and easyOn and not GAME.playing then
                 TASK.new(function()
                     SFX.play(toneName .. postfix, toneVol, 0, Tone(-3))
@@ -697,7 +697,7 @@ function Card:draw()
                 if self.required or self.required2 then
                     if self.required then
                         r1, g1, b1 = 1, .26, 0
-                        if CONF.easyName then
+                        if (CONF.easyName or GAME.easyName) then
                             if not (self.id == 'EX' and GAME.uneasyMode) then
                                 r1, g1, b1 = 0, 1, 0          -- Green
                             else
