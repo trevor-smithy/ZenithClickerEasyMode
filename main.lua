@@ -521,7 +521,7 @@ end
 -- Functions: Save Data
 
 function SaveBest()
-    if TestMode then return end
+    if TestMode or GAME.multiplePiecesActive then return end
     love.filesystem.write('best.luaon', 'return' .. TABLE.dumpDeflate(BEST))
 end
 
@@ -532,17 +532,17 @@ function SaveStat()
 end
 
 function SaveAchv()
-    if TestMode then return end
+    if TestMode or GAME.multiplePiecesActive then return end
     love.filesystem.write('achv.luaon', 'return' .. TABLE.dumpDeflate(ACHV))
 end
 
 function SaveConf()
-    if TestMode then return end
+    if TestMode or GAME.multiplePiecesActive then return end
     love.filesystem.write('conf.luaon', 'return' .. TABLE.dumpDeflate(CONF))
 end
 
 function SaveSR()
-    if TestMode then return end
+    if TestMode or GAME.multiplePiecesActive then return end
     love.filesystem.write('speedrun.luaon', 'return' .. TABLE.dumpDeflate(SR))
 end
 
@@ -1281,7 +1281,7 @@ end
 function CurlRequest(act, data)
     if not curlAvailable or STAT.mod ~= 'vanilla' then return end
     if act == 'submit' then
-        if TestMode then return end
+        if TestMode or GAME.multiplePiecesActive then return end
         if STAT.uid:sub(1, 5) == 'ANON-' then
             if TASK.lock('anon_submit') then
                 MSG('warn', "Anonymous users cannot submit daily challenge scores", 10 * 1.6)
